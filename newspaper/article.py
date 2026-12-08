@@ -489,6 +489,10 @@ class Article:
             text, article_html = output_formatter.get_formatted(self._top_node_complemented, title)
             self.article_html = article_html
             self.text = text
+            # [추가] 본문 노이즈(기자 정보, 이메일, 저작권 문구 등) 제거
+            if getattr(self.config, "clean_noise", True):
+                from newspaper import noise_filter
+                self.text = noise_filter.clean_text(self.text)
 
         self.is_parsed = True
         return self
