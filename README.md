@@ -1,4 +1,50 @@
-# Newspaper4k: Article Scraping & Curation, a continuation of the beloved newspaper3k by codelucas
+📰 newspaper4k 본문 노이즈 제거 개선 (기말 프로젝트)
+> 20247044 양현빈
+> 원본 저장소: [AndyTheFactory/newspaper4k](https://github.com/AndyTheFactory/newspaper4k) (다운로드: `git clone https://github.com/AndyTheFactory/newspaper4k.git`)
+1. 프로젝트 소개
+newspaper4k는 뉴스 사이트에서 기사의 제목, 본문, 작성자 등을 자동으로 추출하는 파이썬 라이브러리입니다.
+이 저장소는 원본을 Fork 하여, 추출된 본문에 섞여 있는 노이즈 텍스트를 자동으로 제거하는 기능을 추가했습니다.
+2. 기존 문제점
+원본은 HTML 태그(class/id) 기준으로 메뉴·광고 영역은 걸러내지만,
+본문 문단 안에 글자로 들어간 부가 정보는 그대로 남습니다. (연합뉴스 기사로 확인)
+맨 앞: `(베를린=연합뉴스) 김계연 특파원 = ...` (지역·언론사·기자명)
+맨 끝: `dada@yna.co.kr` (기자 이메일)
+3. 개선 내용
+파일내용
+`newspaper/noise_filter.py` (신규)	정규표현식 기반 노이즈 제거 모듈
+`newspaper/article.py` (수정)	`parse()`에서 본문 추출 직후 `noise_filter.clean_text()` 적용
+`compare.py` (신규)	언론사 메인 페이지에서 기사를 수집해 정제 전/후를 비교 출력
+제거 대상
+통신사 리드: `(서울=연합뉴스) 홍길동 기자 =`
+기자 이메일, 이름+기자만 있는 줄
+사진 출처: `[사진=연합뉴스]`
+저작권 꼬리말: `무단전재 및 재배포 금지`, `ⓒ`, `Copyright` (이후 내용 모두 제거)
+홍보 문구: `▶ 관련기사`, `구독하기`, `제보는 카카오톡`
+본문 중간의 일반 표현(예: "외신 기자 간담회")은 지우지 않도록 줄 맨 앞·짧은 줄에만 적용했습니다.
+`article.config.clean_noise = False`로 설정하면 기능을 끌 수 있습니다.
+4. 결과 예시
+정제 전
+```
+(베를린=연합뉴스) 김계연 특파원 = 독일대안당(AfD)이 극우 성향 정당으로는 ... 집권에 성공했다.
+...
+dada@yna.co.kr
+```
+정제 후
+```
+독일대안당(AfD)이 극우 성향 정당으로는 ... 집권에 성공했다.
+...
+```
+5. 실행 방법
+```bash
+git clone https://github.com/20247044-bot/newspaper4k.git
+cd newspaper4k
+python -m venv venv
+venv\Scripts\activate
+pip install -e ".[nlp]"
+python compare.py
+```
+---
+아래는 원본 프로젝트의 README입니다.# Newspaper4k: Article Scraping & Curation, a continuation of the beloved newspaper3k by codelucas
 [![PyPI version](https://badge.fury.io/py/newspaper4k.svg)](https://badge.fury.io/py/newspaper4k)
 ![Build status](https://github.com/AndyTheFactory/newspaper4k/actions/workflows/pipeline.yml/badge.svg)
 [![Coverage status](https://coveralls.io/repos/github/AndyTheFactory/newspaper4k/badge.svg?branch=master)](https://coveralls.io/github/AndyTheFactory/newspaper4k)
